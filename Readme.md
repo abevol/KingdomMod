@@ -95,8 +95,8 @@ A map mod. It marks points of interest, along with some extra details. There's a
 
 1. Add a map floating layer on the top of the screen, and marks points of interest in the game on it, including castles, slums, docks, cliffs, etc.
 2. By default, only the markers in the area you have explored are displayed, of course you can also show the full map immediately by pressing the `Ctrl + F` key (Not recommended).
-3. Displays some useful stats, including the number of idle villagers, workers, archers, farmers and farmland.
-4. Display additional useful information, such as current time, current island, number of gems and coins, etc.
+3. Displays some useful stats, including the number of idle villagers, workers, archers, pikemen (plus Shogun ninjas and Norse Lands berserkers), knights, farmers and farmland.
+4. Display additional useful information, such as current time, current island, number of gems, coins (plus Banker/treasury coins when available), etc.
 5. Some shortcut features, such as quick save or reload the game without exiting the game.
 6. The progress of the exploring area now can be saved with the saving archive of the game.
 
@@ -108,6 +108,8 @@ A map mod. It marks points of interest, along with some extra details. There's a
 4. `Ctrl + F8` Save game (without exiting game)
 5. `Ctrl + ← / →` Adjust the offset of the map marker
 6. `Ctrl + ↑ / ↓` Adjust the zoom scale of the map
+7. `Ctrl + M` Toggle only the top map bar
+8. `Ctrl + S` Toggle only the population stats panel
 
 ## Signs and Colors
 
