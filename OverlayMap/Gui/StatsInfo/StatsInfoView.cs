@@ -216,24 +216,30 @@ public class StatsInfoView : MonoBehaviour
             var peasantList = GameObject.FindGameObjectsWithTag(Tags.Peasant);
             _statsData.PeasantCount = peasantList?.Length ?? 0;
 
-            // 工人数量
-            _statsData.WorkerCount = kingdom._workers?.Count ?? 0;
+            // 工人数量 (fallback to scene objects on non-host co-op clients, fixes #42)
+            _statsData.WorkerCount = GameExtensions.GetUnitCount<Worker>(kingdom._workers?.Count ?? 0);
 
             // 弓箭手数量
-            _statsData.ArcherCount = kingdom._archers?.Count ?? 0;
+            _statsData.ArcherCount = GameExtensions.GetUnitCount<Archer>(kingdom._archers?.Count ?? 0);
             _statsData.ArcherFreeCount = GameExtensions.GetArcherCount(GameExtensions.ArcherType.Free);
             _statsData.ArcherGuardCount = GameExtensions.GetArcherCount(GameExtensions.ArcherType.GuardSlot);
             _statsData.ArcherKnightCount = GameExtensions.GetArcherCount(GameExtensions.ArcherType.KnightSoldier);
 
-            // 长矛兵数量
-            _statsData.PikemanCount = kingdom.Pikemen?.Count ?? 0;
+            // 长矛兵 / 忍者 / 狂战士数量 (#19, #39) - throttle DLC scene scan to once every 2s
+            _statsData.PikemanCount = GameExtensions.GetUnitCount<Pikeman>(kingdom.Pikemen?.Count ?? 0);
+            if (Time.unscaledTime - _statsData.LastDlcUnitScanTime >= 2.0f)
+            {
+                _statsData.LastDlcUnitScanTime = Time.unscaledTime;
+                _statsData.NinjaCount = UnityEngine.Object.FindObjectsByType<Ninja>(FindObjectsSortMode.None)?.Length ?? 0;
+                _statsData.BerserkerCount = UnityEngine.Object.FindObjectsByType<Berserker>(FindObjectsSortMode.None)?.Length ?? 0;
+            }
 
             // 骑士数量
-            _statsData.KnightCount = kingdom.Knights?.Count ?? 0;
+            _statsData.KnightCount = GameExtensions.GetUnitCount<Knight>(kingdom.Knights?.Count ?? 0);
             _statsData.KnightMountedCount = GameExtensions.GetKnightCount(true);
 
             // 农夫数量
-            _statsData.FarmerCount = kingdom.Farmers?.Count ?? 0;
+            _statsData.FarmerCount = GameExtensions.GetUnitCount<Farmer>(kingdom.Farmers?.Count ?? 0);
 
             // 农田数量
             int maxFarmlands = 0;
@@ -280,13 +286,19 @@ public class StatsInfoView : MonoBehaviour
                 $"{Config.Strings.Knight.Value}: {_statsData.KnightCount} ({_statsData.KnightMountedCount})",
                 $"{Config.Strings.Farmer.Value}: {_statsData.FarmerCount}",
                 $"{Config.Strings.Farmlands.Value}: {_statsData.MaxFarmlands}",
-#if DEBUG
-                $"ZoomScale: {_statsData.ZoomScale:F2}",
-                $"MapOffset: {_statsData.MapOffset:F0}",
-                $"BorderSide: {_statsData.BorderLeft:F0}, {_statsData.BorderRight:F0}",
-                $"BorderSideIntact: {_statsData.BorderLeftIntact:F0}, {_statsData.BorderRightIntact:F0}"
-#endif
             };
+
+            if (_statsData.NinjaCount > 0)
+                lines.Insert(4, $"Ninja: {_statsData.NinjaCount}");
+            if (_statsData.BerserkerCount > 0)
+                lines.Insert(4, $"Berserker: {_statsData.BerserkerCount}");
+
+#if DEBUG
+            lines.Add($"ZoomScale: {_statsData.ZoomScale:F2}");
+            lines.Add($"MapOffset: {_statsData.MapOffset:F0}");
+            lines.Add($"BorderSide: {_statsData.BorderLeft:F0}, {_statsData.BorderRight:F0}");
+            lines.Add($"BorderSideIntact: {_statsData.BorderLeftIntact:F0}, {_statsData.BorderRightIntact:F0}");
+#endif
 
             _statsText.text = string.Join("\n", lines);
         }
@@ -308,6 +320,9 @@ public class StatsInfoView : MonoBehaviour
         public int ArcherGuardCount;
         public int ArcherKnightCount;
         public int PikemanCount;
+        public int NinjaCount;
+        public int BerserkerCount;
+        public float LastDlcUnitScanTime = -10f;
         public int KnightCount;
         public int KnightMountedCount;
         public int FarmerCount;

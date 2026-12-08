@@ -21,6 +21,8 @@ public class ExtraInfoView : MonoBehaviour
 {
     private RectTransform _rectTransform;
     private float _timeSinceLastUpdate;
+    private Banker _cachedBanker;
+    private float _lastBankerLookupTime = -10f;
     private PlayerId _playerId;
 
     // 文本组件
@@ -287,7 +289,19 @@ public class ExtraInfoView : MonoBehaviour
                     _gemsText.text = $"{Config.Strings.Gems.Value}: {player.gems}";
 
                 if (_coinsText != null)
-                    _coinsText.text = $"{Config.Strings.Coins.Value}: {player.coins}";
+                {
+                    // Include castle treasury / banker coins when a Banker is present (fixes #21)
+                    // Cache Banker reference and only re-scan every 3s if missing (zero per-frame overhead)
+                    if (_cachedBanker == null && Time.unscaledTime - _lastBankerLookupTime >= 3.0f)
+                    {
+                        _lastBankerLookupTime = Time.unscaledTime;
+                        _cachedBanker = UnityEngine.Object.FindAnyObjectByType<Banker>();
+                    }
+                    if (_cachedBanker != null)
+                        _coinsText.text = $"{Config.Strings.Coins.Value}: {player.coins} (Bank: {_cachedBanker._stashedCoins})";
+                    else
+                        _coinsText.text = $"{Config.Strings.Coins.Value}: {player.coins}";
+                }
             }
         }
         catch (Exception ex)

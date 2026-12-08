@@ -295,6 +295,25 @@ public class OverlayMapHolder : MonoBehaviour
                 ShowFullMap = !ShowFullMap;
             }
 
+            // Independent visibility toggles for StatsInfo (Ctrl+S) and TopMap (Ctrl+M) (#16)
+            if (Input.GetKeyDown(KeyCode.S))
+            {
+                ForEachPlayerOverlay(playerOverlay =>
+                {
+                    if (playerOverlay.StatsInfoView != null)
+                        playerOverlay.StatsInfoView.gameObject.SetActive(!playerOverlay.StatsInfoView.gameObject.activeSelf);
+                });
+            }
+
+            if (Input.GetKeyDown(KeyCode.M))
+            {
+                ForEachPlayerOverlay(playerOverlay =>
+                {
+                    if (playerOverlay.TopMapView != null)
+                        playerOverlay.TopMapView.gameObject.SetActive(!playerOverlay.TopMapView.gameObject.activeSelf);
+                });
+            }
+
             if (Input.GetKeyDown(KeyCode.T))
             {
                 LogDebug("T key pressed.");
