@@ -103,6 +103,21 @@ public class BetterPayableUpgradeHolder : MonoBehaviour
 
         AdjustCosts();
     }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private void TryAdjustChallengeSwapData()
+    {
+        var customSwapData = ChallengeData.Current?.customSwapData;
+        if (customSwapData != null)
+        {
+            log.LogDebug($"customSwapData._prefabSwapDictionary: {customSwapData._prefabSwapDictionary.Count}");
+            foreach (var pair in customSwapData._prefabSwapDictionary)
+            {
+                log.LogDebug($"customSwapData: {pair.Key.name}, {pair.Value.name}");
+                HandlePayable(pair.Value.gameObject, true);
+            }
+        }
+    }
         
     public void AdjustCosts()
     {
@@ -148,15 +163,13 @@ public class BetterPayableUpgradeHolder : MonoBehaviour
             }
         }
 
-        var customSwapData = ChallengeData.Current?.customSwapData;
-        if (customSwapData != null)
+        try
         {
-            log.LogDebug($"customSwapData._prefabSwapDictionary: {customSwapData._prefabSwapDictionary.Count}");
-            foreach (var pair in customSwapData._prefabSwapDictionary)
-            {
-                log.LogDebug($"customSwapData: {pair.Key.name}, {pair.Value.name}");
-                HandlePayable(pair.Value.gameObject, true);
-            }
+            TryAdjustChallengeSwapData();
+        }
+        catch (MissingMethodException)
+        {
+            log.LogDebug("ChallengeData.customSwapData not present in this game version; skipping.");
         }
 
         var payables = SingletonMonoBehaviour<Managers>.Inst.payables;

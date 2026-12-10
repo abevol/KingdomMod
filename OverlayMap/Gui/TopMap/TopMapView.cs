@@ -253,10 +253,13 @@ public class TopMapView : MonoBehaviour
     {
         LogDebug("TopMapView.OnGameStart");
 
-        var clientWidth = Screen.width - 40f;
+        var canvasWidth = (_rectTransform != null && _rectTransform.rect.width > 100f)
+            ? _rectTransform.rect.width
+            : 1920f;
+        var clientWidth = canvasWidth - 40f;
         var minLevelWidth = Managers.Inst.game.currentLevelConfig.minLevelWidth;
         MappingScale = clientWidth / minLevelWidth;
-        LogDebug($"MappingScale: {MappingScale}, minLevelWidth: {minLevelWidth}");
+        LogDebug($"MappingScale: {MappingScale}, canvasWidth: {canvasWidth}, minLevelWidth: {minLevelWidth}");
         
         UpdatePlayerMarker();
 
@@ -314,10 +317,25 @@ public class TopMapView : MonoBehaviour
         // UI坐标 = (世界坐标 + MapOffset) * MappingScale * ZoomScale
         // 要让地图居中：offset = -(minWorldX + maxWorldX) / 2
         float offset = -(minWorldX + maxWorldX) / 2f;
+
+        // Ensure MappingScale fits the actual world span inside the Canvas-scaled TopMapView width (fixes #32)
+        float worldSpan = maxWorldX - minWorldX;
+        float canvasWidth = (_rectTransform != null && _rectTransform.rect.width > 100f)
+            ? _rectTransform.rect.width
+            : 1920f;
+        float clientWidth = canvasWidth - 40f;
+        float minLevelWidth = Managers.Inst?.game?.currentLevelConfig != null
+            ? Managers.Inst.game.currentLevelConfig.minLevelWidth
+            : 0f;
+        float effectiveWidth = Mathf.Max(minLevelWidth, worldSpan);
+        if (effectiveWidth > 0f)
+        {
+            MappingScale = clientWidth / effectiveWidth;
+        }
         
         SaveDataExtras.MapOffset.Value = offset;
         
-        LogDebug($"AutoCenterMap: minWorldX={minWorldX}, maxWorldX={maxWorldX}, offset={offset}");
+        LogDebug($"AutoCenterMap: minWorldX={minWorldX}, maxWorldX={maxWorldX}, worldSpan={worldSpan}, MappingScale={MappingScale}, offset={offset}");
         
         // 强制更新所有 MapMarker 的位置
         foreach (var pair in MapMarkers)

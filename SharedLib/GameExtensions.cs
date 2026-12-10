@@ -88,24 +88,52 @@ namespace KingdomMod.SharedLib
             return list;
         }
 
+        public static bool IsNetworkClient()
+        {
+            var router = NetworkBigBoss.Instance?.activeNetRouter;
+            return router != null && router.IsClient();
+        }
+
+        /// <summary>
+        /// Returns active scene components of type T as a fallback when Kingdom's internal lists
+        /// are not populated on non-host online co-op clients (fixes #42).
+        /// Never scans the scene in singleplayer or on the host.
+        /// </summary>
+        public static int GetUnitCount<T>(int kingdomListCount) where T : Component
+        {
+            if (kingdomListCount > 0 || !IsNetworkClient())
+                return kingdomListCount;
+
+            var found = UnityEngine.Object.FindObjectsByType<T>(FindObjectsSortMode.None);
+            return found?.Length ?? 0;
+        }
+
         public static int GetArcherCount(ArcherType archerType)
         {
             var result = 0;
-            foreach (var obj in Managers.Inst.kingdom._archers)
+            var kingdomArchers = Managers.Inst?.kingdom?._archers;
+            if (kingdomArchers != null && kingdomArchers.Count > 0)
             {
-                if (archerType == ArcherType.Free)
+                foreach (var obj in kingdomArchers)
                 {
-                    if (!obj.inGuardSlot && !obj.isKnightSoldier)
+                    if (obj == null) continue;
+                    if (MatchesArcherType(obj, archerType))
                         result++;
                 }
-                else if (archerType == ArcherType.GuardSlot)
+                return result;
+            }
+
+            if (!IsNetworkClient())
+                return 0;
+
+            // Fallback for non-host co-op clients where kingdom._archers is empty
+            var sceneArchers = UnityEngine.Object.FindObjectsByType<Archer>(FindObjectsSortMode.None);
+            if (sceneArchers != null)
+            {
+                foreach (var obj in sceneArchers)
                 {
-                    if (obj.inGuardSlot)
-                        result++;
-                }
-                else if (archerType == ArcherType.KnightSoldier)
-                {
-                    if (obj.isKnightSoldier)
+                    if (obj == null) continue;
+                    if (MatchesArcherType(obj, archerType))
                         result++;
                 }
             }
@@ -113,14 +141,45 @@ namespace KingdomMod.SharedLib
             return result;
         }
 
+        private static bool MatchesArcherType(Archer obj, ArcherType archerType)
+        {
+            if (archerType == ArcherType.Free)
+                return !obj.inGuardSlot && !obj.isKnightSoldier;
+            if (archerType == ArcherType.GuardSlot)
+                return obj.inGuardSlot;
+            if (archerType == ArcherType.KnightSoldier)
+                return obj.isKnightSoldier;
+            return false;
+        }
+
         public static int GetKnightCount(bool needsArmor)
         {
             var knightCount = 0;
-            foreach (var knight in Managers.Inst.kingdom._knights)
+            var kingdomKnights = Managers.Inst?.kingdom?._knights;
+            if (kingdomKnights != null && kingdomKnights.Count > 0)
             {
-                if (knight._needsArmor == needsArmor)
-                    knightCount++;
+                foreach (var knight in kingdomKnights)
+                {
+                    if (knight != null && knight._needsArmor == needsArmor)
+                        knightCount++;
+                }
+                return knightCount;
             }
+
+            if (!IsNetworkClient())
+                return 0;
+
+            // Fallback for non-host co-op clients where kingdom._knights is empty
+            var sceneKnights = UnityEngine.Object.FindObjectsByType<Knight>(FindObjectsSortMode.None);
+            if (sceneKnights != null)
+            {
+                foreach (var knight in sceneKnights)
+                {
+                    if (knight != null && knight._needsArmor == needsArmor)
+                        knightCount++;
+                }
+            }
+
             return knightCount;
         }
 
