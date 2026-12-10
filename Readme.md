@@ -1,3 +1,25 @@
+# KingdomMod
+
+> [!IMPORTANT]
+> **This repository is archived and no longer maintained.**
+> The project has been upgraded into a new independent brand suite: **[Royal Regalia · 君王御宝](https://github.com/abevol/RoyalRegalia)**.
+> All future updates, game compatibility fixes, and releases are published exclusively in the new repository.
+
+## Upgraded to Royal Regalia
+
+- **New Project Homepage**: [https://github.com/abevol/RoyalRegalia](https://github.com/abevol/RoyalRegalia)
+- **中文说明文档**: [https://github.com/abevol/RoyalRegalia/blob/main/Readme.zh-CN.md](https://github.com/abevol/RoyalRegalia/blob/main/Readme.zh-CN.md)
+- **Download Latest Installer & Releases**: [https://github.com/abevol/RoyalRegalia/releases](https://github.com/abevol/RoyalRegalia/releases)
+
+### Key Improvements in Royal Regalia
+
+- **One-Click Installer, Verifier & Uninstaller**: `RoyalRegaliaSetup.exe` automatically detects Steam installations, distinguishes `IL2CPP` vs `Mono`, deploys the matching BepInEx 6 runtime, verifies Ed25519 digital signatures & SHA-256 checksums, and repairs or cleanly uninstalls files.
+- **Lossless Legacy Migration**: Automatically migrates your existing `KingdomMod.OverlayMap` configs and fog-of-war saves to `BepInEx\config\RoyalRegalia\` and cleans up conflicting old `KingdomMod.*` plugin folders.
+- **Diegetic Module Suite**: Redesigned into `Cartography` (living ecological diorama map, astrolabe, royal banner & bamboo slats), `Steed Plume` (directional mount stamina arc), and optional `Stewardship` (tower progression & coin bag capacity).
+- **Auto-Update & Live Hot-Reload**: In-game signed update checks and live module hot-reloading without restarting the game.
+
+---
+
 # KingdomMod - Now support the real TWO crowns!
 
 Some mods for the game "[Kingdom Two Crowns](https://store.steampowered.com/app/701160/)".

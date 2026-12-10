@@ -1,3 +1,24 @@
+# KingdomMod
+
+> [!IMPORTANT]
+> **本仓库已归档停止维护，不再发布任何后续更新或版本适配。**
+> 项目已全面重构升级为全新独立品牌模组套件：**[Royal Regalia · 君王御宝](https://github.com/abevol/RoyalRegalia)**，请前往新仓库获取最新版本与一站式安装管理器。
+
+## 已升级为全新品牌 Royal Regalia 君王御宝
+
+- **新仓库主页**：[https://github.com/abevol/RoyalRegalia](https://github.com/abevol/RoyalRegalia)
+- **中文使用文档**：[https://github.com/abevol/RoyalRegalia/blob/main/Readme.zh-CN.md](https://github.com/abevol/RoyalRegalia/blob/main/Readme.zh-CN.md)
+- **下载最新版安装器与发布包**：[https://github.com/abevol/RoyalRegalia/releases](https://github.com/abevol/RoyalRegalia/releases)
+
+### 新版核心升级
+
+- **一站式桌面安装、校验与卸载工具**：提供单文件 `RoyalRegaliaSetup.exe`，自动定位 Steam 版《Kingdom Two Crowns》，自动识别 `IL2CPP` / `Mono` 并部署匹配 BepInEx 6 运行底座，支持数字签名校验、一键修复与分级卸载。
+- **旧版配置与存档无损迁移**：首次安装自动迁移原 `KingdomMod.OverlayMap` 配置文件与地图迷雾探索进度存档至 `BepInEx\config\RoyalRegalia\`，并自动清理冲突的旧版插件目录。
+- **生态化世界信物套件**：重塑为 **舆图画卷**（顶部活体生态画卷、天象星盘、燕尾王旗、双绳木简与脚下感应签牌）、**坐骑灵羽**（像素新月耐力弧）及可选 **皇家营造** 模块。
+- **自动更新与局内模块热更新**：支持签名校验自动更新，功能模块可在游戏运行期间无缝热重载生效。
+
+---
+
 # KingdomMod - 现在支持真正的双冠了！
 
 游戏《[王国：两位君主](https://store.steampowered.com/app/701160/)》的相关功能模组。
